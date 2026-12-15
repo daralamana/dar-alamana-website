@@ -631,18 +631,21 @@
     um("/stats", { startAt: dayStart(29), endAt: now }).then(function (s) { set("st-month", num(val(s.pageviews)), num(val(s.visitors)) + tr(" visitors", " زائر")); }).catch(function () { set("st-month", "—"); });
     loadChart();
     var start30 = dayStart(29);
-    function list(id, type, label, icon, bars) {
+    function list(id, type, label, icon, bars, max) {
       metric(type, start30).then(function (rows) {
         var el = $("#" + id); if (!el) return;
         if (!rows || !rows.length) { el.innerHTML = '<p class="muted" style="margin:0">No data yet.</p>'; return; }
+        var seen = {}, merged = [];
+        rows.forEach(function (r) { var k = label(r.x); if (seen[k]) seen[k].y = (+seen[k].y || 0) + (+r.y || 0); else { seen[k] = { x: r.x, y: +r.y || 0 }; merged.push(seen[k]); } });
+        rows = merged.sort(function (a, b) { return b.y - a.y; });
         var total = rows.reduce(function (a, r) { return a + (+r.y || 0); }, 0) || 1;
-        el.innerHTML = '<ul class="rank">' + rows.slice(0, bars ? 5 : 5).map(function (r) {
+        el.innerHTML = '<ul class="rank' + (max ? " fit" : "") + '">' + rows.slice(0, max || 5).map(function (r) {
           var pct = Math.round((+r.y || 0) / total * 100);
           return '<li><span class="ri">' + ic(icon(r.x)) + '</span><span class="t">' + esc(label(r.x)) + (bars ? '<span class="bar"><i style="width:' + pct + '%"></i></span>' : "") + '</span><span class="n">' + num(r.y) + (bars ? "<small>" + pct + "%</small>" : "") + "</span></li>";
         }).join("") + "</ul>";
       }).catch(function () { var el = $("#" + id); if (el) el.innerHTML = '<p class="muted" style="margin:0">Couldn’t load. Check the visitor counter in the menu.</p>'; });
     }
-    list("u-pages", "path", pageName, function (x) { return /blog\//.test(x) ? "article" : "globe"; }, false);
+    list("u-pages", "path", pageName, function (x) { return /blog\//.test(x) ? "article" : "globe"; }, false, 2);
     list("u-refs", "referrer", refName, function () { return "link"; }, true);
     list("u-dev", "device", function (x) { return { mobile: "Phone", desktop: "Computer", laptop: "Laptop", tablet: "Tablet" }[x] || x || "Unknown"; }, function (x) { return x === "mobile" || x === "tablet" ? "phone" : "chart"; }, true);
   }
@@ -688,7 +691,7 @@
     window.onresize = function () { clearTimeout(lineChart.t); lineChart.t = setTimeout(function () { var e2 = $("#u-chart"); if (e2 && $(".lc", e2) && Math.abs($(".lc", e2).clientWidth - W) > 20) lineChart(e2, pts); }, 200); };
   }
   function pageName(x) {
-    var p = String(x || "/").replace(/^\/daralamana-site/, "").replace(/\.html$/, "").replace(/\/index$/, "/") || "/";
+    var p = String(x || "/").replace(/^\/(daralamana-site|dar-alamana-website)(?=\/|$)/, "").replace(/\.html$/, "").replace(/\/index$/, "/") || "/";
     var map = { "/": "Home (Arabic)", "/en/": "Home (English)", "/blog": "Blog (Arabic)", "/en/blog": "Blog (English)", "/services": "Services", "/en/services": "Services (English)", "/request": "Request a nurse", "/en/request": "Request a nurse (English)", "/contact": "Contact", "/en/contact": "Contact (English)", "/faq": "FAQ", "/en/faq": "FAQ (English)", "/about": "About", "/en/about": "About (English)", "/careers": "Careers", "/en/careers": "Careers (English)" };
     if (map[p]) return map[p];
     var m = p.match(/^\/(en\/)?blog\/(.+)$/);
