@@ -595,12 +595,11 @@
         stat("", "eye", "Page views", "st-month", "30 days") +
         '<div class="card stat"><div class="k">' + ic("article") + '<span>Published articles</span><span class="pt">Live</span></div><div class="v">' + live.length + '</div><div class="s">' + tr("Arabic ", "عربي ") + ar + tr(" · English ", " · إنجليزي ") + en + (drafts ? " · " + drafts + tr(" draft" + (drafts > 1 ? "s" : ""), " مسودة") : "") + "</div></div></div>" +
         '<div class="grid g3 sec">' +
-        '<div class="card glow"><div class="cta-ic">' + ic(sh || (!u && isBoss()) ? "chart" : "plus") + "</div>" + (sh
+        '<div class="card glow"><div class="cta-ic">' + ic(sh || (!u && isBoss()) ? "chart" : "visit") + "</div>" + (sh
           ? '<h2>See who visits your website</h2><p>' + tr("Visitors, pages, countries and devices, all in one page.", "الزوار والصفحات والدول والأجهزة في صفحة واحدة.") + '</p><a class="btn pri" href="#/visitors">' + ic("chart") + "<span>" + tr("Open visitor stats", "افتح إحصائيات الزوار") + "</span></a>"
           : !u && isBoss()
           ? '<h2>See who visits your website</h2><p>Connect the free visitor counter once. Then all your numbers show up right here.</p><button class="btn pri" id="go-umami">' + ic("chart") + "<span>Connect visitor counter</span></button>"
-          : can("write") ? '<h2>Share something helpful</h2><p>New articles help families find you on Google. Write one in a few minutes.</p><a class="btn pri" href="#/new">' + ic("plus") + "<span>Write a new article</span></a>"
-          : '<h2>Welcome to the dashboard</h2><p>Here you can follow the website visitors and the latest articles.</p><a class="btn pri" href="' + SITE + '" target="_blank" rel="noopener">' + ic("globe") + "<span>Open website</span></a>") + "</div>" +
+          : dailyBrief(live, u)) + "</div>" +
         '<div class="card"><h2>' + ic("eye") + 'Top pages <small class="muted">· 30 days</small></h2>' + waiting("u-pages") + "</div>" +
         '<div class="card wide"><div class="card-h"><h2>' + ic("posts") + 'Latest articles</h2>' + (can("posts") ? '<a class="rb sm" href="#/posts" title="See all" aria-label="See all">' + ic("arrow") + "</a>" : "") + '</div>' +
         (tiles ? '<div class="tiles">' + tiles + "</div>" : '<p class="muted">No articles yet.</p>') + "</div></div>" +
@@ -626,7 +625,7 @@
     var now = Date.now();
     function set(id, v, s) { var el = $("#" + id); if (el) el.textContent = v; if (s != null && $("#" + id + "-s")) $("#" + id + "-s").textContent = s; }
     var fail = function () { set("st-today", "—", "Couldn’t load"); };
-    um("/stats", { startAt: dayStart(0), endAt: now }).then(function (s) { set("st-today", num(val(s.visitors)), num(val(s.pageviews)) + tr(" page views", " مشاهدة")); }).catch(fail);
+    um("/stats", { startAt: dayStart(0), endAt: now }).then(function (s) { set("st-today", num(val(s.visitors)), num(val(s.pageviews)) + tr(" page views", " مشاهدة")); var bv = $("#brief-v"); if (bv) bv.textContent = num(val(s.visitors)); }).catch(fail);
     um("/stats", { startAt: dayStart(6), endAt: now }).then(function (s) { set("st-week", num(val(s.visitors)), num(val(s.pageviews)) + tr(" page views", " مشاهدة")); }).catch(function () { set("st-week", "—"); });
     um("/stats", { startAt: dayStart(29), endAt: now }).then(function (s) { set("st-month", num(val(s.pageviews)), num(val(s.visitors)) + tr(" visitors", " زائر")); }).catch(function () { set("st-month", "—"); });
     loadChart();
@@ -1491,6 +1490,33 @@
       });
   }
 
+  /* ---------- daily brief on the dashboard (Ahmed, 2026-12-15): a short summary that changes every day ---------- */
+  var CHEV = '<svg class="chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+  var BRIEF_TIPS = [
+    ["Answer WhatsApp messages fast. Families often ask more than one company at the same time.", "ردّوا على الواتساب بسرعة. الأسر غالبًا بتسأل أكتر من شركة في نفس الوقت."],
+    ["A short article that answers one real question from a family brings visitors from Google.", "مقال قصير بيجاوب على سؤال حقيقي من أسرة بيجيب زوار من جوجل."],
+    ["Ask happy families for a Google review. Reviews build trust before the first call.", "اطلبوا من الأسر الراضية تقييم على جوجل. التقييمات بتبني الثقة قبل أول مكالمة."],
+    ["Check the leads sheet today and call back anyone who is still waiting.", "راجعوا شيت الطلبات النهارده وكلّموا أي حد لسه مستني."],
+    ["Write titles the way people search, like “home nurse for elderly in Doha”.", "اكتبوا العناوين زي ما الناس بتدوّر، زي “ممرضة منزلية لكبار السن في الدوحة”."],
+    ["Add a clear photo to every article. Articles with a good photo get more clicks.", "حطوا صورة واضحة لكل مقال. المقالات اللي صورتها حلوة بتاخد ضغطات أكتر."],
+    ["Share your newest article on Instagram and in WhatsApp status.", "شاركوا آخر مقال على انستجرام وفي حالة الواتساب."],
+    ["Keep each article in Arabic and English, so both kinds of visitors find you.", "خلّوا كل مقال عربي وإنجليزي، عشان الزوار بالغتين يلاقوكم."],
+    ["One new article every week is enough to keep Google interested in the site.", "مقال جديد كل أسبوع كفاية إن جوجل يفضل مهتم بالموقع."],
+    ["Read an old article again and update anything that changed.", "اقرأوا مقال قديم تاني وحدّثوا أي حاجة اتغيرت."]
+  ];
+  function dailyBrief(live, u) {
+    var now = new Date();
+    var day = Math.floor((now - new Date(now.getFullYear(), 0, 0)) / 864e5), tip = BRIEF_TIPS[day % BRIEF_TIPS.length];
+    var last = live[0] && live[0].d.date ? Math.max(0, Math.floor((now - new Date(live[0].d.date)) / 864e5)) : -1;
+    var lastTxt = last < 0 ? tr("no articles yet", "لسه مفيش مقالات") : last === 0 ? tr("last article today", "آخر مقال النهارده") : last === 1 ? tr("last article yesterday", "آخر مقال امبارح") : tr("last article " + last + " days ago", "آخر مقال من " + last + " يوم");
+    var visits = u ? '<b id="brief-v">…</b> ' + tr("visitors today", "زائر النهارده") + " · " : "";
+    return "<h2>" + tr("Today's summary", "ملخص النهارده") + "</h2>" +
+      '<p class="brief-sum">' + visits + live.length + tr(" live articles", " مقال منشور") + " · " + lastTxt + "</p>" +
+      '<p class="brief-tip">' + esc(tr(tip[0], tip[1])) + "</p>" +
+      (can("write") ? '<a class="btn pri sm" href="#/new">' + ic("plus") + "<span>Write a new article</span></a>"
+        : '<a class="btn pri sm" href="' + SITE + '" target="_blank" rel="noopener">' + ic("globe") + "<span>Open website</span></a>");
+  }
+
   /* ---------- team (manager only) ---------- */
   var USER_RE = /^[a-z0-9._-]{3,30}$/i;
   function makePassword() {
@@ -1508,10 +1534,9 @@
       var rows = users.map(function (u) {
         var boss = u.role === "manager";
         var chips = boss ? '<span class="tag">Everything</span>' : (u.perms && u.perms.length ? u.perms.map(function (p) { return '<span class="tag soft" translate="no">' + esc(permLabel(p)) + "</span>"; }).join("") : '<span class="tag draft">No access yet</span>');
-        return '<div class="card urow">' + avaHtml(u, "big") +
+        return '<div class="card urow">' + avaHtml(u) +
           '<div class="m"><b><span translate="no">' + esc(u.name || u.u) + "</span>" + (u.id === my ? ' <small class="muted">(you)</small>' : "") + "</b>" +
-          '<small><span class="tag ' + (boss ? "boss" : "") + '">' + (boss ? "Manager" : "Staff") + '</span><span dir="ltr" translate="no">@' + esc(u.u) + "</span></small>" +
-          '<div class="chips2">' + chips + "</div></div>" +
+          '<small><span class="tag ' + (boss ? "boss" : "") + '">' + (boss ? "Manager" : "Staff") + '</span><span dir="ltr" translate="no">@' + esc(u.u) + "</span>" + chips + "</small></div>" +
           '<div class="a"><button class="btn sm" data-edit="' + esc(u.id) + '">' + ic("edit") + "<span>Edit</span></button>" +
           (u.id === my ? "" : '<button class="btn sm danger" data-rm="' + esc(u.id) + '">' + ic("trash") + "<span>Remove</span></button>") + "</div></div>";
       }).join("");
@@ -1520,14 +1545,14 @@
         '<button class="btn pri" id="u-add">' + ic("useradd") + "<span>Add a person</span></button></div>" +
         '<div class="plist">' + rows + "</div>" +
         '<div class="grid g2 sec">' +
-        '<div class="card"><h2>' + ic("shield") + "Good to know</h2><ul class=\"tips\">" +
+        '<details class="card fold"><summary><h2>' + ic("shield") + "Good to know</h2>" + CHEV + "</summary><ul class=\"tips\">" +
         "<li>Managers can see and change everything, including this page.</li>" +
         "<li>Staff only see the pages you tick for them.</li>" +
         "<li>Send each password to the person privately, not in a group chat.</li>" +
-        "<li>When someone leaves, remove them here. Then update the GitHub key.</li></ul></div>" +
-        '<div class="card"><h2>' + ic("github") + "Website connection</h2>" +
+        "<li>When someone leaves, remove them here. Then update the GitHub key.</li></ul></details>" +
+        '<details class="card fold"><summary><h2>' + ic("github") + "Website connection</h2>" + CHEV + "</summary>" +
         '<p class="muted" style="margin-top:0">The dashboard saves your work on GitHub with a key. If saving stops working, or after someone leaves the team, put in a new key.</p>' +
-        '<button class="btn" id="u-token">' + ic("key") + "<span>Update GitHub key</span></button></div></div>";
+        '<button class="btn" id="u-token">' + ic("key") + "<span>Update GitHub key</span></button></details></div>";
       $("#u-add").onclick = function () { userModal(t, null); };
       $("#u-token").onclick = function () { updateToken(); };
       $$("[data-edit]").forEach(function (b) { b.onclick = function () { userModal(t, users.filter(function (u) { return u.id === b.dataset.edit; })[0]); }; });
