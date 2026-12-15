@@ -1512,9 +1512,7 @@
     var visits = u ? '<b id="brief-v">…</b> ' + tr("visitors today", "زائر النهارده") + " · " : "";
     return "<h2>" + tr("Today's summary", "ملخص النهارده") + "</h2>" +
       '<p class="brief-sum">' + visits + live.length + tr(" live articles", " مقال منشور") + " · " + lastTxt + "</p>" +
-      '<p class="brief-tip">' + esc(tr(tip[0], tip[1])) + "</p>" +
-      (can("write") ? '<a class="btn pri sm" href="#/new">' + ic("plus") + "<span>Write a new article</span></a>"
-        : '<a class="btn pri sm" href="' + SITE + '" target="_blank" rel="noopener">' + ic("globe") + "<span>Open website</span></a>");
+      '<p class="brief-tip">' + esc(tr(tip[0], tip[1])) + "</p>";
   }
 
   /* ---------- team (manager only) ---------- */

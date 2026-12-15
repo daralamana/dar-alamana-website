@@ -655,7 +655,7 @@ dl.ro dd { margin: 0; font-weight: 600; min-width: 0; }
 /* daily brief card (Ahmed, 2026-12-15) */
 .glow .brief-sum { color: var(--ink); font-weight: 600; font-size: 14.5px; margin: 2px 0 0; max-width: 340px; }
 .glow .brief-sum b { color: var(--p-d); font-size: 16px; }
-.glow .brief-tip { font-size: 13.5px; line-height: 1.7; margin: 2px 0 8px; max-width: 340px; }
+.glow .brief-tip { font-size: 13.5px; line-height: 1.7; margin: 2px 0 0; max-width: 340px; }
 @media (min-width: 861px) {
   body.dash #main > .g3.sec > .card.glow { gap: 6px; padding: 18px 20px; }
   body.dash #main > .g3.sec > .card.glow .cta-ic { width: 52px; height: 52px; margin-bottom: 2px; }
