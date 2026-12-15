@@ -626,7 +626,7 @@
     var now = Date.now();
     function set(id, v, s) { var el = $("#" + id); if (el) el.textContent = v; if (s != null && $("#" + id + "-s")) $("#" + id + "-s").textContent = s; }
     var fail = function () { set("st-today", "—", "Couldn’t load"); };
-    um("/stats", { startAt: dayStart(0), endAt: now }).then(function (s) { set("st-today", num(val(s.visitors)), num(val(s.pageviews)) + tr(" page views", " مشاهدة")); var bv = $("#brief-v"); if (bv) bv.textContent = num(val(s.visitors)); }).catch(fail);
+    um("/stats", { startAt: dayStart(0), endAt: now }).then(function (s) { set("st-today", num(val(s.visitors)), num(val(s.pageviews)) + tr(" page views", " مشاهدة")); }).catch(fail);
     um("/stats", { startAt: dayStart(6), endAt: now }).then(function (s) { set("st-week", num(val(s.visitors)), num(val(s.pageviews)) + tr(" page views", " مشاهدة")); }).catch(function () { set("st-week", "—"); });
     um("/stats", { startAt: dayStart(29), endAt: now }).then(function (s) { set("st-month", num(val(s.pageviews)), num(val(s.visitors)) + tr(" visitors", " زائر")); }).catch(function () { set("st-month", "—"); });
     loadChart();
@@ -645,6 +645,8 @@
         }).join("") + "</ul>";
       }).catch(function () { var el = $("#" + id); if (el) el.innerHTML = '<p class="muted" style="margin:0">Couldn’t load. Check the visitor counter in the menu.</p>'; });
     }
+    metric("referrer", start30).then(function (rows) { var el = $("#brief-src"); if (!el) return; var top = (rows || []).slice().sort(function (a, b) { return (+b.y || 0) - (+a.y || 0); })[0]; el.textContent = top ? refName(top.x) : tr("Direct", "مباشر"); el.title = top ? refName(top.x) : ""; }).catch(function () { var el = $("#brief-src"); if (el) el.textContent = "—"; });
+    metric("device", start30).then(function (rows) { var el = $("#brief-mob"); if (!el) return; var t = 0, m = 0; (rows || []).forEach(function (r) { t += +r.y || 0; if (r.x === "mobile" || r.x === "tablet") m += +r.y || 0; }); el.textContent = t ? Math.round(m / t * 100) + "%" : "—"; }).catch(function () { var el = $("#brief-mob"); if (el) el.textContent = "—"; });
     list("u-pages", "path", pageName, function (x) { return /blog\//.test(x) ? "article" : "globe"; }, false, 2);
     list("u-refs", "referrer", refName, function () { return "link"; }, true);
     list("u-dev", "device", function (x) { return { mobile: "Phone", desktop: "Computer", laptop: "Laptop", tablet: "Tablet" }[x] || x || "Unknown"; }, function (x) { return x === "mobile" || x === "tablet" ? "phone" : "chart"; }, true);
@@ -1513,8 +1515,8 @@
     var cell = function (v, k, id) { return '<div class="bs"><b' + (id ? ' id="' + id + '"' : "") + ">" + v + "</b><span>" + k + "</span></div>"; };
     return '<div class="card-h"><h2>' + ic("visit") + tr("Today's summary", "ملخص النهارده") + '</h2><small class="muted">' + esc(fmtDate(now.getFullYear() + "-" + (now.getMonth() + 1) + "-" + now.getDate())) + "</small></div>" +
       '<div class="bstats">' +
-      cell(u ? "…" : "—", tr("Visitors today", "زوار النهارده"), "brief-v") +
-      cell(String(live.length), tr("Live articles", "مقالات منشورة")) +
+      cell(u ? "…" : "—", tr("Top source", "أكتر مصدر زوار"), "brief-src") +
+      cell(u ? "…" : "—", tr("Visit from phones", "بيزوروا من الموبايل"), "brief-mob") +
       cell(lastV, tr("Since last article", "من آخر مقال")) + "</div>" +
       '<div class="btip"><span class="bl">' + tr("Tip of the day", "نصيحة اليوم") + "</span><p>" + esc(tr(tip[0], tip[1])) + "</p></div>";
   }

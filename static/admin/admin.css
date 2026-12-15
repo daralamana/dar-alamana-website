@@ -700,3 +700,5 @@ details.fold > p { margin-top: 0; }
 @media (min-width: 861px) {
   body.dash #main > .g3.sec > .card.glow.brief { justify-content: space-between; }
 }
+.bs b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.bs b { font-size: 19px; }
