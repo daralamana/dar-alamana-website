@@ -684,3 +684,19 @@ details.fold[open] > summary .chev { transform: rotate(180deg); }
 details.fold > :not(summary) { margin: 0 22px 20px; }
 details.fold > p { margin-top: 0; }
 .grid:has(> details.fold) { align-items: start; }
+
+/* daily summary card, structured (Ahmed, 2026-12-15) */
+.card.glow.brief { text-align: start; align-items: stretch; justify-content: flex-start; gap: 14px; padding: 20px 22px; }
+.card.glow.brief .card-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0; }
+.card.glow.brief .card-h h2 { margin: 0; justify-content: flex-start; font-size: 17px; }
+.card.glow.brief .card-h small { font-size: 12.5px; white-space: nowrap; }
+.bstats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.bs { background: rgba(255,255,255,.62); border: 1px solid rgba(255,255,255,.9); border-radius: 16px; padding: 12px 10px; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+.bs b { font-size: 22px; font-weight: 700; color: var(--p-d); line-height: 1.2; white-space: nowrap; }
+.bs span { font-size: 12px; color: #4F4670; line-height: 1.35; }
+.btip { background: rgba(255,255,255,.45); border-radius: 16px; padding: 12px 14px; border-inline-start: 3px solid var(--p); }
+.btip .bl { display: block; font-size: 11.5px; font-weight: 700; letter-spacing: .02em; color: var(--p); text-transform: uppercase; margin-bottom: 4px; }
+.btip p { margin: 0; font-size: 13.5px; line-height: 1.65; color: var(--ink); max-width: none; }
+@media (min-width: 861px) {
+  body.dash #main > .g3.sec > .card.glow.brief { justify-content: space-between; }
+}

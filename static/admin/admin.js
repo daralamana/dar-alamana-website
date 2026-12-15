@@ -595,11 +595,12 @@
         stat("", "eye", "Page views", "st-month", "30 days") +
         '<div class="card stat"><div class="k">' + ic("article") + '<span>Published articles</span><span class="pt">Live</span></div><div class="v">' + live.length + '</div><div class="s">' + tr("Arabic ", "عربي ") + ar + tr(" · English ", " · إنجليزي ") + en + (drafts ? " · " + drafts + tr(" draft" + (drafts > 1 ? "s" : ""), " مسودة") : "") + "</div></div></div>" +
         '<div class="grid g3 sec">' +
-        '<div class="card glow"><div class="cta-ic">' + ic(sh || (!u && isBoss()) ? "chart" : "visit") + "</div>" + (sh
+        (!sh && !(!u && isBoss()) ? '<div class="card glow brief">' + dailyBrief(live, u) + "</div>" :
+        '<div class="card glow"><div class="cta-ic">' + ic("chart") + "</div>" + (sh
           ? '<h2>See who visits your website</h2><p>' + tr("Visitors, pages, countries and devices, all in one page.", "الزوار والصفحات والدول والأجهزة في صفحة واحدة.") + '</p><a class="btn pri" href="#/visitors">' + ic("chart") + "<span>" + tr("Open visitor stats", "افتح إحصائيات الزوار") + "</span></a>"
           : !u && isBoss()
           ? '<h2>See who visits your website</h2><p>Connect the free visitor counter once. Then all your numbers show up right here.</p><button class="btn pri" id="go-umami">' + ic("chart") + "<span>Connect visitor counter</span></button>"
-          : dailyBrief(live, u)) + "</div>" +
+          : "") + "</div>") +
         '<div class="card"><h2>' + ic("eye") + 'Top pages <small class="muted">· 30 days</small></h2>' + waiting("u-pages") + "</div>" +
         '<div class="card wide"><div class="card-h"><h2>' + ic("posts") + 'Latest articles</h2>' + (can("posts") ? '<a class="rb sm" href="#/posts" title="See all" aria-label="See all">' + ic("arrow") + "</a>" : "") + '</div>' +
         (tiles ? '<div class="tiles">' + tiles + "</div>" : '<p class="muted">No articles yet.</p>') + "</div></div>" +
@@ -1508,12 +1509,16 @@
     var now = new Date();
     var day = Math.floor((now - new Date(now.getFullYear(), 0, 0)) / 864e5), tip = BRIEF_TIPS[day % BRIEF_TIPS.length];
     var last = live[0] && live[0].d.date ? Math.max(0, Math.floor((now - new Date(live[0].d.date)) / 864e5)) : -1;
-    var lastTxt = last < 0 ? tr("no articles yet", "لسه مفيش مقالات") : last === 0 ? tr("last article today", "آخر مقال النهارده") : last === 1 ? tr("last article yesterday", "آخر مقال امبارح") : tr("last article " + last + " days ago", "آخر مقال من " + last + " يوم");
-    var visits = u ? '<b id="brief-v">…</b> ' + tr("visitors today", "زائر النهارده") + " · " : "";
-    return "<h2>" + tr("Today's summary", "ملخص النهارده") + "</h2>" +
-      '<p class="brief-sum">' + visits + live.length + tr(" live articles", " مقال منشور") + " · " + lastTxt + "</p>" +
-      '<p class="brief-tip">' + esc(tr(tip[0], tip[1])) + "</p>";
+    var lastV = last < 0 ? "—" : last === 0 ? tr("Today", "النهارده") : last === 1 ? tr("1 day", "يوم") : last + tr(" days", " يوم");
+    var cell = function (v, k, id) { return '<div class="bs"><b' + (id ? ' id="' + id + '"' : "") + ">" + v + "</b><span>" + k + "</span></div>"; };
+    return '<div class="card-h"><h2>' + ic("visit") + tr("Today's summary", "ملخص النهارده") + '</h2><small class="muted">' + esc(fmtDate(now.getFullYear() + "-" + (now.getMonth() + 1) + "-" + now.getDate())) + "</small></div>" +
+      '<div class="bstats">' +
+      cell(u ? "…" : "—", tr("Visitors today", "زوار النهارده"), "brief-v") +
+      cell(String(live.length), tr("Live articles", "مقالات منشورة")) +
+      cell(lastV, tr("Since last article", "من آخر مقال")) + "</div>" +
+      '<div class="btip"><span class="bl">' + tr("Tip of the day", "نصيحة اليوم") + "</span><p>" + esc(tr(tip[0], tip[1])) + "</p></div>";
   }
+
 
   /* ---------- team (manager only) ---------- */
   var USER_RE = /^[a-z0-9._-]{3,30}$/i;
