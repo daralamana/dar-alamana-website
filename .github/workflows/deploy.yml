@@ -1,0 +1,44 @@
+# Builds the site and uploads it to the hosting by FTP after every change
+# (a new article from the admin, a new team member, a settings change ...).
+# If the build fails, nothing is uploaded and the live site stays as it was.
+name: Build and upload to hosting
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      SITE_URL: ${{ vars.SITE_URL || 'https://daralamananursing.qa' }}
+      HAS_FTP: ${{ secrets.FTP_SERVER != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build site
+        run: python3 build.py dist
+      - name: Check build
+        run: |
+          test -f dist/index.html && test -f dist/en/index.html && test -f dist/admin/index.html && test -f dist/sitemap.xml
+          echo "Pages: $(find dist -name '*.html' | wc -l)"
+      - name: Upload to hosting (FTP)
+        if: env.HAS_FTP == 'true'
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ${{ vars.FTP_PROTOCOL || 'ftps' }}
+          port: ${{ vars.FTP_PORT || '21' }}
+          local-dir: ./dist/
+          server-dir: ${{ vars.FTP_DIR || './' }}
+      - name: FTP not set yet
+        if: env.HAS_FTP != 'true'
+        run: echo "::warning::Add FTP_SERVER, FTP_USERNAME and FTP_PASSWORD in Settings > Secrets and variables > Actions to upload the site."
