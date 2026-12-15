@@ -399,7 +399,7 @@ def p_home(L):
  <div class="pillars">{pillars}</div>
 </div></section>
 <section class="sec sec-soft"><div class="wrap">
- <header class="shead reveal"><p class="kicker">{t["services_kicker"]}</p><h2>{t["services_title"]}</h2><p>{t["services_text"]}</p></header>
+ <header class="shead reveal"><p class="kicker">{t["services_kicker"]}</p><h2>{t["services_title"]}</h2></header>
  <div class="dgrid">{dept}</div>
 </div></section>
 <section class="sec"><div class="wrap qbox reveal">
