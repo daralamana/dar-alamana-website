@@ -419,7 +419,7 @@ def p_home(L):
 </div></section>
 {band(L, me)}
 <section class="sec" id="contact"><div class="wrap contact">
- <header class="shead reveal"><h2>{t["contact_title"]}</h2><p>{t["contact_text"]}</p></header>
+ <header class="shead reveal"><h2>{t["contact_title"]}</h2></header>
  {contact_block(L, me)}
 </div></section>'''
     website = {"@context": "https://schema.org", "@type": "WebSite", "@id": C["base_url"] + "/#website", "url": url_of(L, "index"),
